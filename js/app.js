@@ -1,4 +1,6 @@
 import { initLibrary, renderLibrary } from './library.js';
+import { loadSettings } from './settings.js';
+import { initSettingsPanel, openSettings } from './settings-panel.js';
 
 const $ = (s) => document.querySelector(s);
 let reader = null;
@@ -15,7 +17,9 @@ async function route() {
     const { openReader } = await import('./reader.js');
     reader = await openReader($('#reader'), m[1]);
     if (!reader) return;
-    reader.onMenu(() => showMenu(true));
+    const r = reader;
+    r.onMenu(() => openSettings(r.settings, (s) => r.applySettings(s)));
+    r.onTurn(() => { if (r.settings.einkFlash) einkFlash(); });
     return;
   }
   $('#reader').hidden = true;
@@ -27,6 +31,16 @@ $('#to-library').addEventListener('click', () => { location.hash = '#/'; });
 $('#menu-close').addEventListener('click', () => showMenu(false));
 $('#menu .veil').addEventListener('click', () => showMenu(false));
 
+// E-ink style refresh: ink-coloured frame, then paper, then gone. No CSS transitions.
+function einkFlash() {
+  const f = $('#flash');
+  f.classList.remove('light');
+  f.hidden = false;
+  setTimeout(() => { f.classList.add('light'); }, 80);
+  setTimeout(() => { f.hidden = true; f.classList.remove('light'); }, 140);
+}
+
+initSettingsPanel(loadSettings());
 initLibrary($('#library'));
 window.addEventListener('hashchange', route);
 route();
