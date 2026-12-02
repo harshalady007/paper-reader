@@ -5,14 +5,14 @@ const OPTIONS = {
   'font-segs': ['font', [['literata', 'Literata', '"Literata",serif'], ['sourceserif', 'Source', '"Source Serif 4",serif'], ['inter', 'Sans', '"Inter",sans-serif']]],
   'lh-segs': ['lineHeight', [[1.3, 'Tight'], [1.5, 'Normal'], [1.8, 'Loose']]],
   'margin-segs': ['margin', [['narrow', 'Narrow'], ['medium', 'Medium'], ['wide', 'Wide']]],
-  'theme-segs': ['theme', [['paper', 'Paper'], ['night', 'Night'], ['sepia', 'Sepia']]],
+  'theme-segs': ['theme', [['eink', 'E-ink'], ['paper', 'Paper'], ['night', 'Night'], ['sepia', 'Sepia']]],
 };
 
 /** Apply the theme to the app chrome (library, header/footer, sheets). */
 export function applyChromeTheme(s) {
   document.documentElement.dataset.theme = s.theme;
   const meta = document.querySelector('meta[name="theme-color"]');
-  if (meta) meta.content = { paper: '#F4F1EA', night: '#2B2722', sepia: '#EBDDC3' }[s.theme];
+  if (meta) meta.content = { eink: '#DAD9D4', paper: '#F4F1EA', night: '#2B2722', sepia: '#EBDDC3' }[s.theme];
 }
 
 let current, onChangeCb = () => {};
@@ -26,6 +26,7 @@ function render() {
   }
   $('#justify').checked = current.justify;
   $('#eink').checked = current.einkFlash;
+  $('#ghosting').checked = current.ghosting;
 }
 
 function update(patch) {
@@ -53,6 +54,7 @@ export function initSettingsPanel(initial) {
   $('#size-inc').addEventListener('click', () => update({ size: current.size + 10 }));
   $('#justify').addEventListener('change', (e) => update({ justify: e.target.checked }));
   $('#eink').addEventListener('change', (e) => update({ einkFlash: e.target.checked }));
+  $('#ghosting').addEventListener('change', (e) => update({ ghosting: e.target.checked }));
   applyChromeTheme(current);
   render();
 }

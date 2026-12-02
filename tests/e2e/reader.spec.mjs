@@ -25,19 +25,19 @@ test('keyboard arrows turn pages', async ({ page }) => {
   await page.keyboard.press('ArrowRight');
   await expect.poll(() => footerPage(page)).toBe(2);
 });
-test('no scrolling, paper background', async ({ page }) => {
+test('no scrolling, e-ink background', async ({ page }) => {
   await openFirst(page);
   const doc = await page.evaluate(() => [document.scrollingElement.scrollHeight, innerHeight]);
   expect(doc[0]).toBeLessThanOrEqual(doc[1]);
   const bg = await frame(page).locator('body').evaluate((b) => getComputedStyle(b).backgroundColor);
-  expect(bg).toBe('rgb(244, 241, 234)');
+  expect(bg).toBe('rgb(218, 217, 212)');
 });
 test('publisher white CSS is overridden', async ({ page }) => {
   await openFirst(page, 'whitecss.epub');
   const body = frame(page).locator('body');
-  expect(await body.evaluate((b) => getComputedStyle(b).backgroundColor)).toBe('rgb(244, 241, 234)');
+  expect(await body.evaluate((b) => getComputedStyle(b).backgroundColor)).toBe('rgb(218, 217, 212)');
   const p = frame(page).locator('p').first();
-  expect(await p.evaluate((e) => getComputedStyle(e).color)).toBe('rgb(26, 26, 26)');
+  expect(await p.evaluate((e) => getComputedStyle(e).color)).toBe('rgb(38, 38, 38)');
   expect(await p.evaluate((e) => getComputedStyle(e).backgroundColor)).toMatch(/rgba\(0, 0, 0, 0\)|transparent/);
   expect(await p.evaluate((e) => getComputedStyle(e).fontFamily)).toMatch(/^"?Literata/);
 });

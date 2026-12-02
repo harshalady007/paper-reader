@@ -1,6 +1,6 @@
-export const DEFAULTS = Object.freeze({ font: 'literata', size: 110, lineHeight: 1.5, margin: 'medium', justify: true, theme: 'paper', einkFlash: false });
+export const DEFAULTS = Object.freeze({ font: 'literata', size: 110, lineHeight: 1.5, margin: 'medium', justify: true, theme: 'eink', einkFlash: false, ghosting: false });
 export const FONTS = ['literata', 'sourceserif', 'inter'];
-export const THEME_NAMES = ['paper', 'night', 'sepia'];
+export const THEME_NAMES = ['eink', 'paper', 'night', 'sepia'];
 export const MARGIN_NAMES = ['narrow', 'medium', 'wide'];
 const KEY = 'paper-reader:settings';
 
@@ -16,6 +16,7 @@ export function normalize(p = {}) {
     justify: typeof p.justify === 'boolean' ? p.justify : DEFAULTS.justify,
     theme: pick(p.theme, THEME_NAMES, DEFAULTS.theme),
     einkFlash: typeof p.einkFlash === 'boolean' ? p.einkFlash : DEFAULTS.einkFlash,
+    ghosting: typeof p.ghosting === 'boolean' ? p.ghosting : DEFAULTS.ghosting,
   };
 }
 

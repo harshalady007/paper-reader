@@ -1,10 +1,10 @@
 <!doctype html>
-<html lang="en" data-theme="paper">
+<html lang="en" data-theme="eink">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <title>Paper Reader</title>
-<meta name="theme-color" content="#F4F1EA">
+<meta name="theme-color" content="#DAD9D4">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -42,12 +42,14 @@
     <div class="row"><span class="lbl">Margins</span><div class="segs" id="margin-segs"></div></div>
     <div class="row"><span class="lbl">Theme</span><div class="segs" id="theme-segs"></div></div>
     <div class="row"><label class="toggle"><input type="checkbox" id="justify"> Justify text</label></div>
-    <div class="row"><label class="toggle"><input type="checkbox" id="eink"> E-ink refresh on page turn</label></div>
+    <div class="row"><label class="toggle"><input type="checkbox" id="eink"> Refresh flash on every page turn</label></div>
+    <div class="row"><label class="toggle"><input type="checkbox" id="ghosting"> Ghosting (faint last page, refresh every 6)</label></div>
   </div>
 </div>
 
 <div id="confirm" hidden><div class="veil"></div><div class="sheet small"><p id="confirm-text"></p><div class="row"><button id="confirm-no" class="link">Cancel</button><button id="confirm-yes" class="link strong">Remove</button></div></div></div>
 <div id="toast" role="status" hidden></div>
+<div id="grain" aria-hidden="true"></div>
 
 <script src="vendor/jszip.min.js"></script>
 <script src="vendor/epub.min.js"></script>

@@ -36,7 +36,7 @@ async function route() {
     if (!reader) return;
     const r = reader;
     r.onMenu(() => openSettings(r.settings, (s) => r.applySettings(s)));
-    r.onTurn(() => { if (r.settings.einkFlash) einkFlash(); });
+    r.onTurn(({ refresh }) => { if (refresh) einkFlash(); });
     r.onLongPress(({ doc, x, y }) => { if (doc) showDefinition(wordAt(doc, x, y)); });
     r.onTapGuard(() => { if (isCardOpen()) { closeCard(); return true; } return false; });
     return;

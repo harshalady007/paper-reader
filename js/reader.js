@@ -1,6 +1,7 @@
 import * as db from './db.js';
 import { loadSettings } from './settings.js';
-import { bookRules, rulesToCss, fontFaceCss, MARGINS } from './themes.js';
+import { bookRules, rulesToCss, fontFaceCss, MARGINS, SIXTEEN_LEVELS_SVG } from './themes.js';
+import { showGhost, clearGhost } from './ghost.js';
 import { zoneFor, swipeAction } from './zones.js';
 import { toast } from './ui.js';
 import { OPEN_ERROR } from './library.js';
@@ -56,6 +57,7 @@ export async function openReader(root, id) {
     style.id = 'paper-reader-style';
     style.textContent = css();
     doc.head.append(fonts, style);
+    doc.body.insertAdjacentHTML('beforeend', SIXTEEN_LEVELS_SVG);
     wireInput(doc, doc.defaultView.frameElement);
     // Web fonts reflow the text after first layout; re-anchor once they're in.
     doc.fonts?.ready.then(() => { if (!closed && anchorCfi) displayAt(anchorCfi); });
@@ -119,8 +121,31 @@ export async function openReader(root, id) {
 
   // ----- navigation -----
   let turning = Promise.resolve();
-  function next() { anchorCfi = null; turnCb(); return (turning = turning.then(() => rendition.next())); }
-  function prev() { anchorCfi = null; turnCb(); return (turning = turning.then(() => rendition.prev())); }
+  // E-ink refresh rhythm: flash on every turn if einkFlash; with ghosting, a faint
+  // after-image of the previous page builds up until a refresh every 6th turn.
+  let turnCount = 0;
+  function captureGhost() {
+    try {
+      const loc = rendition.currentLocation();
+      const c = rendition.getContents()[0];
+      if (!loc?.start || !c) return;
+      const a = c.range(loc.start.cfi), b = c.range(loc.end.cfi);
+      const r = c.document.createRange();
+      r.setStart(a.startContainer, a.startOffset);
+      r.setEnd(b.endContainer, b.endOffset);
+      showGhost(root, viewer, r.cloneContents(), css(), c.document.body);
+    } catch (e) { console.warn('ghost', e); }
+  }
+  function beforeTurn() {
+    anchorCfi = null;
+    turnCount++;
+    const refresh = settings.einkFlash || (settings.ghosting && turnCount % 6 === 0);
+    if (refresh || !settings.ghosting) clearGhost(root);
+    else captureGhost();
+    turnCb({ refresh });
+  }
+  function next() { beforeTurn(); return (turning = turning.then(() => rendition.next())); }
+  function prev() { beforeTurn(); return (turning = turning.then(() => rendition.prev())); }
 
   // ----- location display + saving -----
   function renderFooter(loc) {
@@ -189,6 +214,7 @@ export async function openReader(root, id) {
 
   async function applySettings(s) {
     settings = s;
+    if (!s.ghosting) clearGhost(root);
     applyMargins(s);
     const keep = lastCfi;
     for (const c of rendition.getContents()) {
@@ -204,6 +230,7 @@ export async function openReader(root, id) {
     closed = true;
     flushSave();
     ac.abort();
+    clearGhost(root);
     try { rendition.destroy(); book.destroy(); } catch { /* ignore */ }
   }
 
