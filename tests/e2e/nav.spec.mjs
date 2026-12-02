@@ -78,13 +78,15 @@ test('book-wide page survives reopening', async ({ page }) => {
   await frame(page).locator('body').waitFor();
   await expect.poll(() => footerPage(page)).toBe(9);
 });
-test('centre tap shows a compact bar; settings stay folded until Aa', async ({ page }) => {
+test('centre tap shows slider and all settings; settings fold away only while dragging', async ({ page }) => {
   await openBook(page);
   await openMenu(page);
   await expect(page.locator('#nav-slider')).toBeVisible();
-  await expect(page.locator('#settings-body')).toBeHidden();
-  const sheetTop = (await page.locator('#menu .sheet').boundingBox()).y;
-  expect(sheetTop).toBeGreaterThan(844 * 0.6); // most of the page stays visible
-  await page.click('#settings-toggle');
   await expect(page.locator('#size-inc')).toBeVisible();
+  await expect(page.locator('#theme-segs')).toBeVisible();
+  await page.locator('#nav-slider').evaluate((el) => { el.value = '5'; el.dispatchEvent(new Event('input', { bubbles: true })); });
+  await expect(page.locator('#settings-body')).toBeHidden();
+  await page.locator('#nav-slider').evaluate((el) => el.dispatchEvent(new Event('change', { bubbles: true })));
+  await expect(page.locator('#settings-body')).toBeVisible();
+  await expect.poll(() => footerPage(page)).toBe(5);
 });

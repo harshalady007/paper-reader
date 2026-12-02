@@ -93,7 +93,5 @@ background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/sv
 #toc-list li button{display:flex;justify-content:space-between;width:100%;text-align:left;padding:12px 0;border-bottom:1px solid color-mix(in srgb,var(--ink) 12%,transparent);gap:12px}
 #toc-list li.sub button{padding-left:18px}
 #toc-list .pg{opacity:.6;font-size:13px}
-.aa{font-size:20px;font-weight:700;padding:4px 8px}
-.aa[aria-expanded="true"]{background:var(--ink);color:var(--paper)}
 #nav{border-bottom:0}
 #settings-body{border-top:1px solid color-mix(in srgb,var(--ink) 12%,transparent);max-height:52vh;overflow:auto}

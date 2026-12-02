@@ -55,14 +55,12 @@ export function initSettingsPanel(initial) {
   $('#justify').addEventListener('change', (e) => update({ justify: e.target.checked }));
   $('#eink').addEventListener('change', (e) => update({ einkFlash: e.target.checked }));
   $('#ghosting').addEventListener('change', (e) => update({ ghosting: e.target.checked }));
-  $('#settings-toggle').addEventListener('click', () => setExpanded($('#settings-body').hidden));
   applyChromeTheme(current);
   render();
 }
 
 function setExpanded(open) {
   $('#settings-body').hidden = !open;
-  $('#settings-toggle').setAttribute('aria-expanded', String(open));
 }
 
 /** Show the sheet; onChange receives normalized settings on every change. */
@@ -70,7 +68,7 @@ export function openSettings(cur, onChange) {
   current = cur;
   onChangeCb = onChange;
   render();
-  setExpanded(false);
+  setExpanded(true);
   $('#menu').hidden = false;
   return { close: () => { $('#menu').hidden = true; } };
 }

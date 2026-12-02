@@ -36,9 +36,11 @@ function label(n, info = reader.pageInfo()) {
 
 export function initNav() {
   const slider = $('#nav-slider');
-  slider.addEventListener('input', () => { dragging = true; label(Number(slider.value)); });
+  // While dragging, fold the settings away so the page underneath stays visible.
+  slider.addEventListener('input', () => { dragging = true; $('#settings-body').hidden = true; label(Number(slider.value)); });
   slider.addEventListener('change', async () => {
     dragging = false;
+    $('#settings-body').hidden = false;
     if (reader) await reader.goToPage(Number(slider.value));
     render();
   });

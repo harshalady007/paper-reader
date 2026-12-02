@@ -1,5 +1,5 @@
 // Offline cache for Paper Reader. Bump VERSION when any file changes.
-const VERSION = 'paper-reader-v3';
+const VERSION = 'paper-reader-v4';
 const SHARED = 'paper-reader-shared';
 const ASSETS = [
   './',

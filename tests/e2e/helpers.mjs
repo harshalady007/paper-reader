@@ -24,5 +24,5 @@ export async function footerTotal(page) {
 }
 export async function openSettingsSheet(page) {
   await page.mouse.click(195, 422);
-  await page.click('#settings-toggle');
+  await page.locator('#size-inc').waitFor();
 }
