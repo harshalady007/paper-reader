@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en" data-theme="paper">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>Paper Reader</title>
+<meta name="theme-color" content="#F4F1EA">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Paper">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<section id="library" hidden>
+  <header class="lib-head">
+    <h1>Library</h1>
+    <label class="add-btn">+ Add book<input id="file-input" type="file" accept=".epub,application/epub+zip" multiple hidden></label>
+  </header>
+  <p id="empty" class="empty" hidden>Your library is empty. Tap + Add book to open an EPUB.</p>
+  <div id="grid" class="grid"></div>
+</section>
+
+<section id="reader" hidden>
+  <div id="header" class="run-head"></div>
+  <div id="viewer"></div>
+  <div id="footer" class="run-foot"></div>
+  <div id="flash" hidden></div>
+  <div id="dict-card" hidden></div>
+</section>
+
+<div id="menu" hidden>
+  <div class="veil"></div>
+  <div class="sheet" role="dialog" aria-label="Reading settings">
+    <div class="row top"><button id="to-library" class="link">‹ Library</button><button id="menu-close" class="link">Done</button></div>
+    <div class="row"><span class="lbl">Text size</span><button id="size-dec" class="seg" aria-label="Smaller text">A−</button><span id="size-val" class="val"></span><button id="size-inc" class="seg big" aria-label="Larger text">A+</button></div>
+    <div class="row"><span class="lbl">Font</span><div class="segs" id="font-segs"></div></div>
+    <div class="row"><span class="lbl">Spacing</span><div class="segs" id="lh-segs"></div></div>
+    <div class="row"><span class="lbl">Margins</span><div class="segs" id="margin-segs"></div></div>
+    <div class="row"><span class="lbl">Theme</span><div class="segs" id="theme-segs"></div></div>
+    <div class="row"><label class="toggle"><input type="checkbox" id="justify"> Justify text</label></div>
+    <div class="row"><label class="toggle"><input type="checkbox" id="eink"> E-ink refresh on page turn</label></div>
+  </div>
+</div>
+
+<div id="confirm" hidden><div class="veil"></div><div class="sheet small"><p id="confirm-text"></p><div class="row"><button id="confirm-no" class="link">Cancel</button><button id="confirm-yes" class="link strong">Remove</button></div></div></div>
+<div id="toast" role="status" hidden></div>
+
+<script src="vendor/jszip.min.js"></script>
+<script src="vendor/epub.min.js"></script>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
