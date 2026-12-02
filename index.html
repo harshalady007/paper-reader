@@ -35,7 +35,13 @@
 <div id="menu" hidden>
   <div class="veil"></div>
   <div class="sheet" role="dialog" aria-label="Reading settings">
-    <div class="row top"><button id="to-library" class="link">‹ Library</button><button id="menu-close" class="link">Done</button></div>
+    <div class="row top"><button id="to-library" class="link">‹ Library</button><button id="toc-open" class="link">Contents</button><button id="settings-toggle" class="link aa" aria-expanded="false" aria-label="Text and display settings">Aa</button><button id="menu-close" class="link">Done</button></div>
+    <div id="nav">
+      <div class="nav-info"><span id="nav-page">Counting pages…</span><span id="nav-chap"></span></div>
+      <input type="range" id="nav-slider" min="1" max="1" value="1" step="1" aria-label="Go to page" disabled>
+      <button id="nav-back" class="link" hidden></button>
+    </div>
+    <div id="settings-body" hidden>
     <div class="row"><span class="lbl">Text size</span><button id="size-dec" class="seg" aria-label="Smaller text">A−</button><span id="size-val" class="val"></span><button id="size-inc" class="seg big" aria-label="Larger text">A+</button></div>
     <div class="row"><span class="lbl">Font</span><div class="segs" id="font-segs"></div></div>
     <div class="row"><span class="lbl">Spacing</span><div class="segs" id="lh-segs"></div></div>
@@ -44,9 +50,11 @@
     <div class="row"><label class="toggle"><input type="checkbox" id="justify"> Justify text</label></div>
     <div class="row"><label class="toggle"><input type="checkbox" id="eink"> Refresh flash on every page turn</label></div>
     <div class="row"><label class="toggle"><input type="checkbox" id="ghosting"> Ghosting (faint last page, refresh every 6)</label></div>
+    </div>
   </div>
 </div>
 
+<div id="toc" hidden><div class="veil"></div><div class="sheet tall" role="dialog" aria-label="Contents"><div class="row top"><b>Contents</b><button id="toc-close" class="link">Close</button></div><ol id="toc-list"></ol></div></div>
 <div id="confirm" hidden><div class="veil"></div><div class="sheet small"><p id="confirm-text"></p><div class="row"><button id="confirm-no" class="link">Cancel</button><button id="confirm-yes" class="link strong">Remove</button></div></div></div>
 <div id="toast" role="status" hidden></div>
 <div id="grain" aria-hidden="true"></div>

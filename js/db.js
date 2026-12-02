@@ -51,6 +51,7 @@ async function patchMeta(id, patch) {
   });
 }
 export const savePosition = (id, cfi, progress) => patchMeta(id, { cfi, progress, lastOpenedAt: Date.now() });
+export const savePageMap = (id, map) => patchMeta(id, { pageMap: map });
 export const saveLocations = (id, json) => patchMeta(id, { locations: json });
 export async function getMeta(id) {
   const m = await tx('meta', 'readonly', (s) => req(s.get(id)));

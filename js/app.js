@@ -2,6 +2,7 @@ import { initLibrary, renderLibrary, addFiles } from './library.js';
 import { loadSettings } from './settings.js';
 import { initSettingsPanel, openSettings } from './settings-panel.js';
 import { wordAt, showDefinition, closeCard, isCardOpen } from './dict-card.js';
+import { initNav, bindNav, render as renderNav } from './nav-panel.js';
 
 const $ = (s) => document.querySelector(s);
 let reader = null;
@@ -26,6 +27,7 @@ async function route() {
   if (location.hash === '#/shared') { await importShared(); location.replace('#/'); return; }
   const m = location.hash.match(/^#\/read\/([0-9a-f]{64})$/);
   showMenu(false);
+  $('#toc').hidden = true;
   closeCard();
   if (reader) { reader.close(); reader = null; }
   if (m) {
@@ -35,7 +37,9 @@ async function route() {
     reader = await openReader($('#reader'), m[1]);
     if (!reader) return;
     const r = reader;
-    r.onMenu(() => openSettings(r.settings, (s) => r.applySettings(s)));
+    r.onMenu(() => { renderNav(); openSettings(r.settings, (s) => r.applySettings(s)); });
+    r.onPages(() => renderNav());
+    bindNav(r);
     r.onTurn(({ refresh }) => { if (refresh) einkFlash(); });
     r.onLongPress(({ doc, x, y }) => { if (doc) showDefinition(wordAt(doc, x, y)); });
     r.onTapGuard(() => { if (isCardOpen()) { closeCard(); return true; } return false; });
@@ -74,6 +78,7 @@ if ('serviceWorker' in navigator) {
 }
 
 initSettingsPanel(loadSettings());
+initNav();
 initLibrary($('#library'));
 window.addEventListener('hashchange', route);
 route();

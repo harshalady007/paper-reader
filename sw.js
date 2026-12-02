@@ -1,5 +1,5 @@
 // Offline cache for Paper Reader. Bump VERSION when any file changes.
-const VERSION = 'paper-reader-v2';
+const VERSION = 'paper-reader-v3';
 const SHARED = 'paper-reader-shared';
 const ASSETS = [
   './',
@@ -17,6 +17,9 @@ const ASSETS = [
   'js/dict.js',
   'js/ghost.js',
   'js/library.js',
+  'js/nav-panel.js',
+  'js/pagemap.js',
+  'js/pages.js',
   'js/reader.js',
   'js/settings-panel.js',
   'js/settings.js',

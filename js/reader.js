@@ -2,6 +2,8 @@ import * as db from './db.js';
 import { loadSettings } from './settings.js';
 import { bookRules, rulesToCss, fontFaceCss, MARGINS, SIXTEEN_LEVELS_SVG } from './themes.js';
 import { showGhost, clearGhost } from './ghost.js';
+import { globalPage, locate, total, layoutKey } from './pages.js';
+import { measurePages } from './pagemap.js';
 import { zoneFor, swipeAction } from './zones.js';
 import { toast } from './ui.js';
 import { OPEN_ERROR } from './library.js';
@@ -147,12 +149,17 @@ export async function openReader(root, id) {
   function next() { beforeTurn(); return (turning = turning.then(() => rendition.next())); }
   function prev() { beforeTurn(); return (turning = turning.then(() => rendition.prev())); }
 
-  // ----- location display + saving -----
-  function renderFooter(loc) {
-    const d = loc?.start?.displayed;
-    const pct = Math.round(progress * 100);
-    if (d && book.locations.length()) footer.textContent = `${d.page} · ${pct}%`;
-    else if (d) footer.textContent = `${d.page} · …`;
+  // ----- book-wide pages, footer, saving -----
+  let counts = null;          // pages per spine item, for the current layout
+  let lastLoc = null;
+  let pagesCb = () => {};
+  const curPage = () => (counts && lastLoc?.start?.displayed ? globalPage(counts, lastLoc.start.index, lastLoc.start.displayed.page) : null);
+  function renderFooter() {
+    const n = curPage();
+    if (n == null) { footer.innerHTML = ''; return; }
+    const T = total(counts);
+    progress = T > 1 ? (n - 1) / (T - 1) : 1;
+    footer.innerHTML = `<span class="l">Page ${n} of ${T}</span><span class="r">${Math.round(progress * 100)}%</span>`;
   }
   function flushSave() {
     clearTimeout(saveTimer);
@@ -161,8 +168,9 @@ export async function openReader(root, id) {
   }
   rendition.on('relocated', (loc) => {
     lastCfi = loc.start.cfi;
-    if (book.locations.length()) progress = book.locations.percentageFromCfi(lastCfi) ?? progress;
-    renderFooter(loc);
+    lastLoc = loc;
+    renderFooter();
+    pagesCb();
     clearTimeout(saveTimer);
     saveTimer = setTimeout(flushSave, 500);
   });
@@ -195,22 +203,69 @@ export async function openReader(root, id) {
     return null;
   }
 
-  // Locations (for %): cached per book; generated once in the background.
-  (async () => {
-    await book.ready;
-    if (meta.locations) book.locations.load(meta.locations);
+  // Count pages for this layout (cached per book + layout); recount after changes.
+  let measureRun = 0;
+  async function ensurePages() {
+    const run = ++measureRun;
+    const key = layoutKey(settings, viewer.clientWidth, viewer.clientHeight);
+    const cached = (await db.getMeta(id)).pageMap;
+    if (cached?.key === key) counts = cached.counts;
     else {
-      await book.locations.generate(1024);
-      if (closed) return;
-      db.saveLocations(id, book.locations.save());
+      counts = null;
+      renderFooter();
+      pagesCb();
+      const c = await measurePages(buf, viewer, css(), FONT_CSS, () => closed || run !== measureRun);
+      if (!c || closed || run !== measureRun) return;
+      counts = c;
+      db.savePageMap(id, { key, counts: c });
     }
-    if (closed) return;
-    const loc = rendition.currentLocation();
-    if (loc?.start) {
-      progress = book.locations.percentageFromCfi(loc.start.cfi) ?? progress;
-      renderFooter(loc);
+    renderFooter();
+    pagesCb();
+  }
+  ensurePages().catch((e) => console.warn('pages', e));
+
+  function chapterTitle(sec) {
+    const toc = [];
+    const walk = (items) => items.forEach((t) => { toc.push(t); if (t.subitems?.length) walk(t.subitems); });
+    walk(book.navigation?.toc || []);
+    for (let i = sec; i >= 0; i--) {
+      const href = book.spine.get(i)?.href;
+      const hit = toc.find((t) => t.href.split('#')[0].endsWith(href) || href?.endsWith(t.href.split('#')[0]));
+      if (hit) return hit.label.trim();
     }
-  })().catch((e) => console.warn('locations', e));
+    return '';
+  }
+
+  // ----- jumping (slider, contents, back) -----
+  let backCfi = null, backPage = null;
+  async function jump(fn) {
+    if (!backCfi) { backCfi = lastCfi; backPage = curPage(); }
+    anchorCfi = null;
+    clearGhost(root);
+    await (turning = turning.then(fn));
+    pagesCb();
+  }
+  function goToPage(n) {
+    if (!counts) return Promise.resolve();
+    const { sec, page } = locate(counts, n);
+    return jump(async () => {
+      await rendition.display(book.spine.get(sec).href);
+      for (let i = 1; i < page; i++) await rendition.next();
+    });
+  }
+  const goToHref = (href) => jump(() => rendition.display(href));
+  async function goBack() {
+    if (!backCfi) return;
+    const cfi = backCfi;
+    backCfi = backPage = null;
+    await displayAt(cfi);
+    pagesCb();
+  }
+  const pageInfo = () => ({
+    page: curPage(), total: counts ? total(counts) : null, backPage: backCfi ? backPage : null,
+    chapterAt: (n) => (counts ? chapterTitle(locate(counts, n).sec) : ''),
+    toc: book.navigation?.toc || [],
+  });
 
   async function applySettings(s) {
     settings = s;
@@ -223,11 +278,13 @@ export async function openReader(root, id) {
     }
     rendition.resize();
     if (keep) await displayAt(keep);
+    ensurePages().catch((e) => console.warn('pages', e));
   }
 
   function close() {
     if (closed) return;
     closed = true;
+    measureRun++;
     flushSave();
     ac.abort();
     clearGhost(root);
@@ -239,6 +296,8 @@ export async function openReader(root, id) {
     get settings() { return settings; },
     onMenu: (cb) => { menuCb = cb; },
     onTurn: (cb) => { turnCb = cb; },
+    onPages: (cb) => { pagesCb = cb; },
+    goToPage, goToHref, goBack, pageInfo,
     onLongPress: (cb) => { longPressCb = cb; },
     onTapGuard: (cb) => { tapGuard = cb; },
   };

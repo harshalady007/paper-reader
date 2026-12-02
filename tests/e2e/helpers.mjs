@@ -15,6 +15,14 @@ export async function addBook(page, name) {
 }
 export const frame = (page) => page.frameLocator('#viewer iframe');
 export async function footerPage(page) {
-  await page.waitForFunction(() => /^\d+ ·/.test(document.querySelector('#footer').textContent));
-  return parseInt(await page.textContent('#footer'), 10);
+  await page.waitForFunction(() => /Page \d+ of \d+/.test(document.querySelector('#footer').textContent));
+  return parseInt((await page.textContent('#footer .l')).match(/Page (\d+) of/)[1], 10);
+}
+export async function footerTotal(page) {
+  await footerPage(page);
+  return parseInt((await page.textContent('#footer .l')).match(/of (\d+)/)[1], 10);
+}
+export async function openSettingsSheet(page) {
+  await page.mouse.click(195, 422);
+  await page.click('#settings-toggle');
 }

@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { fresh, addBook, frame, footerPage } from './helpers.mjs';
+import { fresh, addBook, frame, footerPage, openSettingsSheet } from './helpers.mjs';
 
 async function openBook(page) {
   await fresh(page);
@@ -22,7 +22,7 @@ test('matte grain covers the screen in e-ink only', async ({ page }) => {
   await expect(page.locator('#grain')).toBeVisible();
   expect(await page.locator('#grain').evaluate((g) => getComputedStyle(g).pointerEvents)).toBe('none');
   expect(await page.evaluate(() => getComputedStyle(document.body).backgroundColor)).toBe('rgb(218, 217, 212)');
-  await page.mouse.click(195, 422);
+  await openSettingsSheet(page);
   await page.click('#theme-segs [data-v="paper"]');
   await expect(page.locator('#grain')).toBeHidden();
 });
@@ -32,7 +32,7 @@ test('pictures use the 16-level filter', async ({ page }) => {
 });
 test('ghosting: faint previous page, cleared by a refresh every 6 turns', async ({ page }) => {
   await openBook(page);
-  await page.mouse.click(195, 422);
+  await openSettingsSheet(page);
   await page.check('#ghosting');
   await page.click('#menu-close');
   await watchFlash(page);

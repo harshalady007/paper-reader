@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { fresh, addBook, frame, footerPage } from './helpers.mjs';
+import { fresh, addBook, frame, footerPage, openSettingsSheet } from './helpers.mjs';
 
 async function openBook(page) {
   await fresh(page);
@@ -8,7 +8,7 @@ async function openBook(page) {
   await frame(page).locator('body').waitFor();
   await footerPage(page);
 }
-const openMenu = (page) => page.mouse.click(195, 422);
+const openMenu = (page) => openSettingsSheet(page);
 const pSize = (page) => frame(page).locator('p').first().evaluate((e) => parseFloat(getComputedStyle(e).fontSize));
 
 test('night theme applies to book and app, persists', async ({ page }) => {
