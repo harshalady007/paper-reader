@@ -1,6 +1,7 @@
 import { initLibrary, renderLibrary } from './library.js';
 import { loadSettings } from './settings.js';
 import { initSettingsPanel, openSettings } from './settings-panel.js';
+import { wordAt, showDefinition, closeCard, isCardOpen } from './dict-card.js';
 
 const $ = (s) => document.querySelector(s);
 let reader = null;
@@ -10,6 +11,7 @@ export function showMenu(show) { $('#menu').hidden = !show; }
 async function route() {
   const m = location.hash.match(/^#\/read\/([0-9a-f]{64})$/);
   showMenu(false);
+  closeCard();
   if (reader) { reader.close(); reader = null; }
   if (m) {
     $('#library').hidden = true;
@@ -20,6 +22,8 @@ async function route() {
     const r = reader;
     r.onMenu(() => openSettings(r.settings, (s) => r.applySettings(s)));
     r.onTurn(() => { if (r.settings.einkFlash) einkFlash(); });
+    r.onLongPress(({ doc, x, y }) => { if (doc) showDefinition(wordAt(doc, x, y)); });
+    r.onTapGuard(() => { if (isCardOpen()) { closeCard(); return true; } return false; });
     return;
   }
   $('#reader').hidden = true;

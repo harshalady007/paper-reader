@@ -37,7 +37,7 @@ def make(name, title, cover=True, css="", chapters=3, paras=14, seed=1):
         for i in range(1, chapters + 1):
             body = "".join(f"<p>{p}</p>" for p in paragraphs(rng, paras))
             if i == 1:
-                body = "<p>Lantern light fell across the page.</p>" + body
+                body = "<p>Lantern light fell across the zorblax page.</p>" + body
             z.writestr(f"OEBPS/ch{i}.xhtml", f'<?xml version="1.0" encoding="utf-8"?><html xmlns="http://www.w3.org/1999/xhtml"><head><title>Chapter {i}</title>{link}</head><body><h1>Chapter {i}</h1>{body}</body></html>', compress_type=zipfile.ZIP_DEFLATED)
             items.append(f'<item id="ch{i}" href="ch{i}.xhtml" media-type="application/xhtml+xml"/>')
             spine.append(f'<itemref idref="ch{i}"/>')

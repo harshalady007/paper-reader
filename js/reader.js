@@ -32,7 +32,7 @@ export async function openReader(root, id) {
     flow: 'paginated', spread: 'none', width: '100%', height: '100%', allowScriptedContent: false,
   });
 
-  let menuCb = () => {}, turnCb = () => {}, longPressCb = null;
+  let menuCb = () => {}, turnCb = () => {}, longPressCb = null, tapGuard = () => false;
   let closed = false;
   let lastCfi = meta.cfi || null;
   let progress = meta.progress ?? 0;
@@ -89,12 +89,15 @@ export async function openReader(root, id) {
     }, { passive: true, signal: ac.signal });
     target.addEventListener('touchend', (e) => {
       clearTimeout(lpTimer);
+      // Some browsers send no click after a long-press/swipe: don't swallow the next real tap.
+      if (suppressClick) setTimeout(() => { suppressClick = false; }, 400);
       const t = e.changedTouches[0];
       const a = swipeAction(t.clientX - sx, t.clientY - sy);
-      if (a && moved && Date.now() - st < 800) { suppressClick = true; act(a); }
+      if (a && moved && Date.now() - st < 800 && !tapGuard()) { suppressClick = true; act(a); }
     }, sig);
     target.addEventListener('click', (e) => {
       if (suppressClick) { suppressClick = false; return; }
+      if (tapGuard()) return;
       if (e.target.closest && e.target.closest('#menu, #dict-card')) return;
       const [x, y] = toViewport(frameEl, e.clientX, e.clientY);
       act(zoneFor(x, y, window.innerWidth, window.innerHeight));
@@ -104,6 +107,7 @@ export async function openReader(root, id) {
   }
   function onKey(e) {
     if (!document.querySelector('#menu').hidden) return;
+    if (e.key === 'Escape') { tapGuard(); return; }
     if (['ArrowRight', 'PageDown', ' ', 'AudioVolumeDown'].includes(e.key)) { e.preventDefault(); next(); }
     else if (['ArrowLeft', 'PageUp', 'AudioVolumeUp'].includes(e.key)) { e.preventDefault(); prev(); }
   }
@@ -207,5 +211,6 @@ export async function openReader(root, id) {
     onMenu: (cb) => { menuCb = cb; },
     onTurn: (cb) => { turnCb = cb; },
     onLongPress: (cb) => { longPressCb = cb; },
+    onTapGuard: (cb) => { tapGuard = cb; },
   };
 }
