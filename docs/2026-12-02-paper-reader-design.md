@@ -50,3 +50,8 @@ The user picked option 1.
 ## Constraints
 - It must work in Safari on iPhone and Chrome on Android, phone-sized and portrait-first. Landscape is supported but not tuned.
 - There is no backend and no accounts.
+
+## Update 2026-12-02: e-ink look and page slider (approved by user)
+- **E-ink theme (new default):** neutral light-grey page `#DAD9D4`, soft ink `#262626` (contrast ≈ 12:1, close to E Ink Carta's 15:1, unlike a phone's very high contrast). Matte grain overlay over the whole screen, slightly heavier text, pictures reduced to 16 grey levels. Optional ghosting (a faint after-image of the previous page) cleared by a black-white refresh every 6 pages. Flat UI (no shadows, no dimming overlay). Paper, Night and Sepia remain.
+- **Page numbers are book-wide:** "Page N of M", counted exactly by laying out each chapter at the current screen size and text settings. They are recounted in the background after a settings change.
+- **Page slider:** the centre tap opens the settings sheet with a slider on top ("Page N of M · chapter"). Dragging previews the page and chapter, and releasing jumps there. "‹ Back to page X" returns to the place before the jump. A **Contents** list jumps to chapters.

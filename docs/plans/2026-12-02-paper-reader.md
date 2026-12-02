@@ -211,3 +211,15 @@ package.json            scripts: test:unit, test:e2e, serve
 - [ ] Step 2: Add `.github/workflows/pages.yml` (official `actions/upload-pages-artifact@v3` plus `actions/deploy-pages@v4`, uploading the repo root minus `tests/`, `docs/` and `node_modules/`), or enable Pages from the branch via `gh api`. Push.
 - [ ] Step 3: Verify that `https://<username>.github.io/paper-reader/` returns 200 and that the manifest loads.
 - [ ] Step 4: Give the user the link and the install steps for Android ("Install app" in the Chrome menu) and iPhone (Share → Add to Home Screen).
+
+---
+
+## Addendum: e-ink look and page slider
+
+### Task 10: E-ink theme
+**Files:** `js/settings.js` (theme `eink` default, `ghosting:false`), `js/themes.js` (`THEMES.eink={bg:'#DAD9D4',ink:'#262626'}`, `scopeCss(css, scope)`, eink rules: `-webkit-text-stroke:0.25px` on body, `img{filter:url(#pr-16)}`), `js/reader.js` (inject 16-level SVG filter into content), `css/app.css` (eink tokens, `#grain` overlay, flat sheets), `js/settings-panel.js` (E-ink swatch, Ghosting toggle), `js/ghost.js` (`showGhost(fragment, css)`), `js/app.js` (flash every page if einkFlash, plus every 6th turn when ghosting).
+Tests: unit eink colours, contrast 10–16:1, default theme `eink`, `scopeCss`; e2e iframe bg `rgb(218, 217, 212)`, `#grain` visible in eink and hidden in paper, ghosting on shows `#ghost` after a turn and the 6th turn flashes and clears it, ghosting off never shows `#ghost`.
+
+### Task 11: Book-wide pages, slider, back, contents
+**Files:** `js/pages.js` (pure: `globalPage(counts, sec, page)`, `locate(counts, n) -> {sec, page}`, `total(counts)`), `js/pagemap.js` (`measure(book, settingsKey, el) -> counts[]` via hidden rendition), `js/reader.js` (footer "Page N of M" + "%", `goToPage(n)`, `goToHref(href)`, `pageInfo()`, `onPages(cb)`), `js/nav-panel.js` (slider, back, contents), `index.html`, `css/app.css`.
+Tests: unit pages.js round trips; e2e footer `Page 1 of N`, tap gives `Page 2`, slider to page 7 gives footer `Page 7`, Back returns to page 2, Contents → Chapter 2 gives `Page counts[0]+1`, reopening keeps the book-wide page, A+ increases M.
