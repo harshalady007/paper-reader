@@ -1,4 +1,4 @@
-import { initLibrary, renderLibrary } from './library.js';
+import { initLibrary, renderLibrary, addFiles } from './library.js';
 import { loadSettings } from './settings.js';
 import { initSettingsPanel, openSettings } from './settings-panel.js';
 import { wordAt, showDefinition, closeCard, isCardOpen } from './dict-card.js';
@@ -8,7 +8,22 @@ let reader = null;
 
 export function showMenu(show) { $('#menu').hidden = !show; }
 
+// Files shared from Android's share sheet (stashed by the service worker).
+async function importShared() {
+  try {
+    const cache = await caches.open('paper-reader-shared');
+    const files = [];
+    for (const req of await cache.keys()) {
+      const res = await cache.match(req);
+      files.push(new File([await res.blob()], decodeURIComponent(res.headers.get('x-name') || 'book.epub')));
+      await cache.delete(req);
+    }
+    if (files.length) await addFiles(files);
+  } catch (e) { console.warn('shared import', e); }
+}
+
 async function route() {
+  if (location.hash === '#/shared') { await importShared(); location.replace('#/'); return; }
   const m = location.hash.match(/^#\/read\/([0-9a-f]{64})$/);
   showMenu(false);
   closeCard();
@@ -42,6 +57,20 @@ function einkFlash() {
   f.hidden = false;
   setTimeout(() => { f.classList.add('light'); }, 80);
   setTimeout(() => { f.hidden = true; f.classList.remove('light'); }, 140);
+}
+
+// "Open with Paper Reader" for .epub files (installed app, where supported).
+if ('launchQueue' in window) {
+  window.launchQueue.setConsumer(async (params) => {
+    if (!params.files?.length) return;
+    const files = await Promise.all(params.files.map((h) => h.getFile()));
+    await addFiles(files);
+    if (!reader) await renderLibrary($('#library'));
+  });
+}
+
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('sw.js').catch((e) => console.warn('sw', e));
 }
 
 initSettingsPanel(loadSettings());
