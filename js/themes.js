@@ -29,7 +29,7 @@ export function bookRules(s) {
       'user-select': I('none'),
       '-webkit-touch-callout': I('none'),
     },
-    '*:not(img):not(svg):not(image)': {
+    'body *:not(img):not(svg):not(image)': {
       color: I('inherit'),
       background: I('transparent'),
       'background-color': I('transparent'),
@@ -56,4 +56,23 @@ export function bookRules(s) {
     'a': { 'text-decoration': I('none'), color: I('inherit') },
     'img': { 'max-width': I('100%'), 'max-height': I('95vh'), 'object-fit': I('contain'), filter: I('grayscale(1)') },
   };
+}
+
+/** Rules object → CSS text. */
+export function rulesToCss(rules) {
+  return Object.entries(rules)
+    .map(([sel, props]) => `${sel}{${Object.entries(props).map(([k, v]) => `${k}:${v}`).join(';')}}`)
+    .join('\n');
+}
+
+/** @font-face rules for bundled fonts, with absolute URLs (book pages live in blob iframes). */
+export function fontFaceCss(base) {
+  const f = (family, file, weight, style) =>
+    `@font-face{font-family:"${family}";src:url("${new URL(`fonts/${file}.woff2`, base)}") format("woff2");font-weight:${weight};font-style:${style};font-display:block}`;
+  const out = [];
+  for (const [family, stem] of [['Literata', 'literata-latin'], ['Source Serif 4', 'source-serif-4-latin'], ['Inter', 'inter-latin']]) {
+    out.push(f(family, `${stem}-400-normal`, 400, 'normal'), f(family, `${stem}-700-normal`, 700, 'normal'),
+      f(family, `${stem}-400-italic`, 400, 'italic'), f(family, `${stem}-700-italic`, 700, 'italic'));
+  }
+  return out.join('\n');
 }

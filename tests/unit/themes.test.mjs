@@ -16,7 +16,7 @@ test('night body colours forced', () => {
 });
 test('publisher colours neutralised', () => {
   const r = bookRules(normalize({}));
-  const star = r['*:not(img):not(svg):not(image)'];
+  const star = r['body *:not(img):not(svg):not(image)'];
   assert.equal(star.color, 'inherit !important');
   assert.equal(star.background, 'transparent !important');
   assert.match(star['font-family'], /^inherit !important$/);
@@ -50,4 +50,13 @@ test('never pure white', () => {
     const s = JSON.stringify(bookRules(normalize({ theme: t }))).toLowerCase();
     assert.ok(!s.includes('#ffffff') && !/#fff\b/.test(s));
   }
+});
+import { rulesToCss, fontFaceCss } from '../../js/themes.js';
+test('rulesToCss', () => {
+  assert.equal(rulesToCss({ p: { margin: '0', color: 'red !important' } }), 'p{margin:0;color:red !important}');
+});
+test('fontFaceCss uses absolute URLs', () => {
+  const css = fontFaceCss('https://x.github.io/paper-reader/');
+  assert.match(css, /url\("https:\/\/x\.github\.io\/paper-reader\/fonts\/literata-latin-400-normal\.woff2"\)/);
+  assert.equal((css.match(/@font-face/g) || []).length, 12);
 });
