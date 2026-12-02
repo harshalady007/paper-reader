@@ -48,6 +48,8 @@ export async function openReader(root, id) {
 
   rendition.hooks.content.register((contents) => {
     const doc = contents.document;
+    // hyphens:auto needs a language; many EPUBs only declare it in the package.
+    if (!doc.documentElement.lang) doc.documentElement.lang = book.packaging?.metadata?.language || 'en';
     const fonts = doc.createElement('style');
     fonts.textContent = FONT_CSS;
     const style = doc.createElement('style');

@@ -60,3 +60,17 @@ test('centre tap opens menu; Library goes back', async ({ page }) => {
   await expect(page.locator('#library')).toBeVisible();
   await expect(page.locator('.card .p').first()).not.toHaveText('New');
 });
+test('leaving right after a page turn still saves the place', async ({ page }) => {
+  await openFirst(page);
+  await footerPage(page);
+  await tap(page, 350, 422);
+  await expect.poll(() => footerPage(page)).toBe(2);
+  await page.evaluate(() => { location.hash = '#/'; });
+  await expect(page.locator('.card .p').first()).not.toHaveText('New', { timeout: 1000 });
+  await page.locator('.card').first().click();
+  await expect.poll(() => footerPage(page)).toBe(2);
+});
+test('book language is set on pages so hyphenation works', async ({ page }) => {
+  await openFirst(page);
+  expect(await frame(page).locator('html').getAttribute('lang')).toBe('en');
+});
